@@ -1,0 +1,6 @@
+{
+  "recommendation_rows": 50000,
+  "user_profile_rows": 5000,
+  "recommendations_file": "/opt/airflow/project/data/processed/recommendations.csv",
+  "user_profiles_file": "/opt/airflow/project/data/processed/recommendation_user_profiles.csv"
+}

@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Airflow runtime state
+airflow_home/
+airflow/*.db
+airflow/logs/
+logs/
+
+# Large local data. Keep only lightweight samples/metadata in git.
+data/raw/
+data/bronze/
+data/silver/
+data/gold/
+data/downloads/
+data/processed/*.parquet
+data/processed/*.csv
+
+# Generated reports
+reports/*.csv
+reports/*.json
+
+# OS/editor
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,75 @@
+version: "3.8"
+
+services:
+  # ──────────────────────────────────────────
+  # Streamlit Dashboard
+  # ──────────────────────────────────────────
+  dashboard:
+    build: .
+    container_name: movie-dashboard
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+      - ./dashboard:/app/dashboard
+      - ./config:/app/config
+    environment:
+      - PYTHONPATH=/app
+    command: streamlit run dashboard/app.py --server.address 0.0.0.0
+    restart: unless-stopped
+
+  # ──────────────────────────────────────────
+  # PySpark Pipeline Runner
+  # ──────────────────────────────────────────
+  pipeline:
+    build: .
+    container_name: movie-pipeline
+    volumes:
+      - ./data:/app/data
+      - ./src:/app/src
+      - ./config:/app/config
+      - ./models:/app/models
+      - ./logs:/app/logs
+    environment:
+      - PYTHONPATH=/app
+    command: >
+      bash -c "
+        echo '🎬 Movie Recommendation Pipeline'
+        echo '================================='
+        echo 'Use docker exec to run pipeline steps:'
+        echo '  docker exec movie-pipeline python -m src.ingest.ingest_movielens'
+        echo '  docker exec movie-pipeline python -m src.clean.clean_ratings'
+        echo '  docker exec movie-pipeline python -m src.transform.build_fact_ratings'
+        tail -f /dev/null
+      "
+    restart: unless-stopped
+
+  # ──────────────────────────────────────────
+  # Apache Airflow (Standalone mode)
+  # ──────────────────────────────────────────
+  airflow:
+    build: .
+    container_name: movie-airflow
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./dags:/app/dags
+      - ./src:/app/src
+      - ./config:/app/config
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./logs:/app/logs
+    environment:
+      - PYTHONPATH=/app
+      - AIRFLOW_HOME=/app/airflow_home
+      - AIRFLOW__CORE__DAGS_FOLDER=/app/dags
+      - AIRFLOW__CORE__LOAD_EXAMPLES=false
+      - AIRFLOW__WEBSERVER__EXPOSE_CONFIG=true
+    command: >
+      bash -c "
+        airflow db init &&
+        airflow users create --username admin --password admin --firstname Admin --lastname User --role Admin --email admin@local.com &&
+        airflow webserver -p 8080 &
+        airflow scheduler
+      "
+    restart: unless-stopped
